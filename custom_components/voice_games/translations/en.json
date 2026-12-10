@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Voice Games",
+        "description": "Adds a quiz show, a word chain and who am I to your voice assistant. The games work with conversation agents that use an LLM and have \"Assist\" enabled."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Voice Games is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Voice Games",
+        "data": {
+          "sound_effects": "Sound effects",
+          "background_music": "Background music during a game",
+          "media_player": "Speaker for sounds (empty: the speaker of the voice satellite)",
+          "quiz_rounds": "Quiz rounds",
+          "who_am_i_questions": "Questions in who am I"
+        },
+        "data_description": {
+          "background_music": "Plays quietly while a game runs. Turn it off if your satellite does not duck music while it listens.",
+          "media_player": "Only needed for satellites without their own media player or to play the sounds on another speaker."
+        }
+      }
+    }
+  }
+}

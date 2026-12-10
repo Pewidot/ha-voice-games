@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Voice Games",
+        "description": "Bringt eine Quizshow, Wortkette und Wer bin ich? in deinen Sprachassistenten. Die Spiele laufen mit Konversationsagenten, die ein LLM nutzen und \"Assist\" aktiviert haben."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Voice Games ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Voice Games",
+        "data": {
+          "sound_effects": "Soundeffekte",
+          "background_music": "Hintergrundmusik während eines Spiels",
+          "media_player": "Lautsprecher für Sounds (leer: Lautsprecher des Sprachsatelliten)",
+          "quiz_rounds": "Quiz-Runden",
+          "who_am_i_questions": "Fragen bei Wer bin ich?"
+        },
+        "data_description": {
+          "background_music": "Läuft leise, solange ein Spiel läuft. Ausschalten, wenn dein Satellit Musik beim Zuhören nicht leiser stellt.",
+          "media_player": "Nur nötig für Satelliten ohne eigenen Media Player oder um die Sounds auf einem anderen Lautsprecher abzuspielen."
+        }
+      }
+    }
+  }
+}

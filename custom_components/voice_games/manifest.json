@@ -1,0 +1,15 @@
+{
+  "domain": "voice_games",
+  "name": "Voice Games",
+  "after_dependencies": ["media_player"],
+  "codeowners": ["@Pewidot"],
+  "config_flow": true,
+  "dependencies": ["http", "llm"],
+  "documentation": "https://github.com/Pewidot/ha-voice-games",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Pewidot/ha-voice-games/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
