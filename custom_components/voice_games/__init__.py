@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
+from . import follow_up
 from .const import DOMAIN, SOUND_URL
 from .manager import VoiceGamesManager
 
@@ -36,6 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VoiceGamesConfigEntry) -
     await manager.async_load()
     entry.runtime_data = manager
     hass.data[DOMAIN] = manager
+    follow_up.install()
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
@@ -48,6 +50,7 @@ async def _async_options_updated(
 
 async def async_unload_entry(hass: HomeAssistant, entry: VoiceGamesConfigEntry) -> bool:
     """Unload Voice Games."""
+    follow_up.uninstall()
     await entry.runtime_data.async_shutdown()
     hass.data.pop(DOMAIN, None)
     return True

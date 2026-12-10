@@ -21,6 +21,7 @@ The integration adds tools to the **Assist API** of your conversation agents. Th
 - **The integration owns the show.** Every tool result contains the moderation steps to speak next, in a fixed order (opening, player count, nicknames, rules, round, question, reveal, standings, final, goodbye …), plus the state: whose turn it is, scores, rounds, used words, records.
 - **The LLM is the host.** It phrases every step freely and differently each time, writes the quiz questions, picks words and secrets, and judges the answers – so "Lima", "it's Lima" or a misheard "Lina" can all be right, and word validity is judged with real language understanding instead of string matching.
 - **Sounds** (intro, round, question, right, wrong, final, applause, outro) play on the speaker of the satellite you are talking to, right before the spoken reply. A quiet music loop runs during a game. All sounds are synthesized from scratch by [`tools/make_sounds.py`](tools/make_sounds.py).
+- **The microphone stays open** while a game waits for an answer. Home Assistant itself only keeps listening when the reply ends with a question mark, which models sometimes forget (for example when they read the answer options after the question); during a game the integration decides from the game state instead.
 - **Records** (best quiz score, longest word chain, fewest questions in who am I) and recently asked quiz questions are stored, so questions do not repeat across games.
 
 ## Requirements
@@ -83,7 +84,7 @@ Sprachspiele für den Home-Assistant-Sprachassistenten: **Quizshow**, **Wortkett
 
 Starten mit dem Spielnamen („Lass uns ein Quiz spielen“, „Wortkette zu zweit“) oder einfach „Ich möchte ein Spiel spielen“. „Wiederhol die Frage“ und „Spiel beenden“ gehen jederzeit.
 
-Die Integration gibt den Ablauf vor (Reihenfolge der Moderationsschritte, Spielstand, Reihenfolge der Spieler), das LLM formuliert frei, denkt sich die Fragen aus und bewertet die Antworten. Voraussetzungen: Home Assistant 2026.10+, ein LLM-Konversationsagent mit aktiviertem „Assist“. Installation über HACS (benutzerdefiniertes Repository) oder manuell, danach Integration „Voice Games“ hinzufügen – weitere Einrichtung ist nicht nötig.
+Die Integration gibt den Ablauf vor (Reihenfolge der Moderationsschritte, Spielstand, Reihenfolge der Spieler), das LLM formuliert frei, denkt sich die Fragen aus und bewertet die Antworten. Wartet ein Spiel auf eine Antwort, bleibt das Mikrofon offen, auch wenn das LLM seine Antwort nicht mit einem Fragezeichen beendet. Voraussetzungen: Home Assistant 2026.10+, ein LLM-Konversationsagent mit aktiviertem „Assist“. Installation über HACS (benutzerdefiniertes Repository) oder manuell, danach Integration „Voice Games“ hinzufügen – weitere Einrichtung ist nicht nötig.
 
 ## License
 

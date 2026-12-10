@@ -55,6 +55,7 @@ async def call(hass, tool, args=None, device_id=None):
 
 
 async def test_config_flow_creates_single_entry(hass: HomeAssistant) -> None:
+    assert await async_setup_component(hass, "homeassistant", {})
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -240,3 +241,71 @@ async def test_configured_player_and_disabled_music(hass: HomeAssistant) -> None
     assert play[0].data["media_content_id"].endswith("intro.mp3")
     assert "announce" not in play[0].data  # speaker cannot announce
     await call(hass, "stop")
+
+
+def _chat_log(hass: HomeAssistant, tool_data: dict | None, reply: str):
+    from homeassistant.components.conversation.chat_log import (
+        AssistantContent,
+        ChatLog,
+        ToolResultContent,
+        UserContent,
+    )
+
+    log = ChatLog(hass, "test")
+    log.content.append(UserContent(content="B ist die Antwort"))
+    if tool_data is not None:
+        log.content.append(
+            ToolResultContent(
+                agent_id="conversation.test",
+                tool_call_id="1",
+                tool_name=PREFIX + "quiz_answer",
+                result=llm.ToolResult(tool_data),
+            )
+        )
+    log.content.append(AssistantContent(agent_id="conversation.test", content=reply))
+    return log
+
+
+async def test_microphone_stays_open_while_a_game_waits(hass: HomeAssistant) -> None:
+    entry = await setup(hass)
+    waiting = {"status": "speak", "speak": [], "expects_reply": True}
+    done = {"status": "speak", "speak": [], "expects_reply": False}
+    question = "Frage 2: Welches Tier ist das größte? A) Elefant B) Giraffe"
+
+    assert _chat_log(hass, waiting, question).continue_conversation
+    assert not _chat_log(hass, done, "Danke fürs Spielen!").continue_conversation
+    assert not _chat_log(hass, None, "Licht ist aus.").continue_conversation
+    # Home Assistant's own rule still applies.
+    assert _chat_log(hass, done, "Noch eine Runde?").continue_conversation
+
+    # A game result from an earlier turn does not count.
+    log = _chat_log(hass, waiting, question)
+    from homeassistant.components.conversation.chat_log import (
+        AssistantContent,
+        UserContent,
+    )
+
+    log.content.append(UserContent(content="Mach das Licht aus"))
+    log.content.append(AssistantContent(agent_id="conversation.test", content="Ok."))
+    assert not log.continue_conversation
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert not _chat_log(hass, waiting, question).continue_conversation
+
+
+async def test_real_quiz_question_keeps_microphone_open(hass: HomeAssistant) -> None:
+    await setup(hass)
+    data = await call(hass, "start_game", {"game": "quiz", "player_count": 1})
+    while data["status"] == "call_tool_first":
+        data = await call(
+            hass,
+            "quiz_question",
+            {
+                "question": "Welcher Planet ist der größte?",
+                "correct_answer": "Jupiter",
+                "options": ["Mars", "Jupiter", "Venus"],
+            },
+        )
+    assert data["status"] == "speak"
+    assert data["expects_reply"] is True
+    assert _chat_log(hass, data, "Mars, Jupiter oder Venus. Los!").continue_conversation
