@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 from homeassistant import config_entries
@@ -11,8 +12,10 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+    async_fire_time_changed,
     async_mock_service,
 )
 
@@ -227,6 +230,74 @@ async def test_sounds_play_on_satellite_speaker(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert len(stop) == 1
     assert play[-1].data["media_content_id"].endswith("outro.mp3")
+
+
+async def test_music_pauses_while_the_satellite_thinks_or_speaks(
+    hass: HomeAssistant,
+) -> None:
+    entry = await setup(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("test", "sat2")}
+    )
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "media_player",
+        "test",
+        "sat2_speaker",
+        device_id=device.id,
+        suggested_object_id="sat2",
+    )
+    registry.async_get_or_create(
+        "assist_satellite",
+        "test",
+        "sat2_satellite",
+        device_id=device.id,
+        suggested_object_id="sat2",
+    )
+    hass.states.async_set(
+        "media_player.sat2", "idle", {"supported_features": 1048576 | 512 | 4096}
+    )
+    play = async_mock_service(hass, "media_player", "play_media")
+    stop = async_mock_service(hass, "media_player", "media_stop")
+
+    def music() -> int:
+        return sum(c.data["media_content_id"].endswith("music_loop.mp3") for c in play)
+
+    async def satellite(state: str) -> None:
+        hass.states.async_set("assist_satellite.sat2", state)
+        await hass.async_block_till_done()
+
+    await satellite("processing")
+    await call(
+        hass, "start_game", {"game": "quiz", "player_count": 1}, device_id=device.id
+    )
+    await hass.async_block_till_done()
+    assert music() == 0  # not under the reply
+    await satellite("responding")
+    assert music() == 0
+    await satellite("listening")
+    assert (music(), len(stop)) == (1, 0)  # while the player answers
+
+    await satellite("processing")
+    assert len(stop) == 1
+    await satellite("responding")
+    assert (music(), len(stop)) == (1, 1)
+    await satellite("idle")
+    assert music() == 2
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=65))
+    await hass.async_block_till_done()
+    assert music() == 3  # the loop restarts
+
+    await satellite("processing")
+    assert len(stop) == 2
+    await call(hass, "stop", device_id=device.id)
+    await hass.async_block_till_done()
+    assert len(stop) == 2  # already paused, nothing left to stop
+    await satellite("idle")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=200))
+    await hass.async_block_till_done()
+    assert music() == 3  # game over: the music stays off
 
 
 async def test_configured_player_and_disabled_music(hass: HomeAssistant) -> None:

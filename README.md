@@ -20,7 +20,7 @@ The integration adds tools to the **Assist API** of your conversation agents. Th
 
 - **The integration owns the show.** Every tool result contains the moderation steps to speak next, in a fixed order (opening, player count, nicknames, rules, round, question, reveal, standings, final, goodbye …), plus the state: whose turn it is, scores, rounds, used words, records.
 - **The LLM is the host.** It phrases every step freely and differently each time, writes the quiz questions, picks words and secrets, and judges the answers – so "Lima", "it's Lima" or a misheard "Lina" can all be right, and word validity is judged with real language understanding instead of string matching.
-- **Sounds** (intro, round, question, right, wrong, final, applause, outro) play on the speaker of the satellite you are talking to, right before the spoken reply. A quiet music loop runs during a game. All sounds are synthesized from scratch by [`tools/make_sounds.py`](tools/make_sounds.py).
+- **Sounds** (intro, round, question, right, wrong, final, applause, outro) play on the speaker of the satellite you are talking to, right before the spoken reply. A quiet music loop plays while the players think and answer, and pauses while the assistant speaks. All sounds are synthesized from scratch by [`tools/make_sounds.py`](tools/make_sounds.py).
 - **The microphone stays open** while a game waits for an answer. Home Assistant itself only keeps listening when the reply ends with a question mark, which models sometimes forget (for example when they read the answer options after the question); during a game the integration decides from the game state instead.
 - **Records** (best quiz score, longest word chain, fewest questions in who am I) and recently asked quiz questions are stored, so questions do not repeat across games.
 
@@ -50,7 +50,7 @@ No further setup is needed: the game tools appear in the Assist API of every LLM
 | Option | Default | |
 | --- | --- | --- |
 | Sound effects | on | Jingles on the satellite's speaker. |
-| Background music | on | Quiet loop while a game runs. Turn it off if your satellite does not duck media while listening. |
+| Background music | on | Quiet loop while the players think and answer. It pauses while the assistant thinks and speaks (needs the satellite's own `assist_satellite` entity). Turn it off if it disturbs speech recognition. |
 | Speaker for sounds | empty | Empty = the media player of the satellite you talk to. |
 | Quiz rounds | 3 | Questions per player. Players can also ask for a number of rounds. |
 | Questions in who am I | 20 | |

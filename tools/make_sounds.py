@@ -7,6 +7,7 @@ samples are used. Run:  python tools/make_sounds.py  (needs numpy and ffmpeg)
 from __future__ import annotations
 
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -483,7 +484,8 @@ def s_music_loop():
     loop = out[:n_len].copy()
     loop[: len(tail)] += tail
     loop = reverb(loop, 0.8, 0.12)[:n_len]
-    return finish(loop, peak_db=-10.0, fade=0)
+    # A bed under the players' voices, well below the jingles and the speech.
+    return finish(loop, peak_db=-17.0, fade=0)
 
 
 SOUNDS = {
@@ -533,12 +535,14 @@ def write_mp3(name: str, data: np.ndarray, bitrate: str) -> Path:
     return target
 
 
-def main() -> None:
+def main(names: list[str]) -> None:
     for name, make in SOUNDS.items():
+        if names and name not in names:
+            continue
         data = make()
         path = write_mp3(name, data, "128k" if name == "music_loop" else "96k")
         print(f"{name:11} {len(data) / SR:5.1f}s  {path.stat().st_size // 1024:4d} KiB")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])  # optional: names of the sounds to regenerate
